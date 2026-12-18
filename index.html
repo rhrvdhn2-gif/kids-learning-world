@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عالم تعلم الأطفال</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#a8e6ff,#ffe3f2);
+ color:#26324b;text-align:center
+}
+header{
+ background:#7656d8;color:white;padding:25px 10px;
+ border-radius:0 0 30px 30px
+}
+header h1{font-size:30px;margin:5px}
+header p{margin:8px}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:15px}
+button{
+ border:0;border-radius:15px;padding:12px 18px;
+ background:#ffb84d;color:#382b48;font-size:17px;
+ font-weight:bold;cursor:pointer
+}
+button:active{transform:scale(.96)}
+nav button{background:#fff}
+main{max-width:700px;margin:auto;padding:10px}
+.card{
+ background:white;border-radius:25px;padding:22px;
+ margin:12px 0;box-shadow:0 5px 15px #7772
+}
+.big{font-size:85px;margin:15px}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:15px}
+.choices button{min-width:75px;background:#b5e8ff}
+#message{font-size:21px;font-weight:bold;min-height:35px;margin:15px}
+.progress{background:#ddd;border-radius:20px;height:15px;overflow:hidden}
+#bar{height:100%;width:0;background:#37c985}
+footer{padding:25px;color:#555}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌈 عالم تعلّم الأطفال 🌈</h1>
+<p>نتعلم ونلعب ونصبح أذكى كل يوم!</p>
+</header>
+
+<nav>
+<button onclick="show('home')">🏠 الرئيسية</button>
+<button onclick="show('letters')">🔤 الحروف</button>
+<button onclick="show('numbers')">🔢 الأرقام</button>
+<button onclick="show('colors')">🎨 الألوان</button>
+<button onclick="show('challenge')">🏆 التحديات</button>
+</nav>
+
+<main>
+<section id="home" class="card">
+<h2>أهلًا بك يا بطل! ⭐</h2>
+<div class="big">🧸🎈🚀</div>
+<p>اختر قسمًا وابدأ رحلة التعلم والمرح.</p>
+<p>تعلم الحروف والأرقام والألوان واجمع النجوم!</p>
+</section>
+
+<section id="letters" class="card hidden">
+<h2>🔤 تعلم الحروف العربية</h2>
+<div class="big" id="letter">أ</div>
+<h3 id="letterWord">أسد 🦁</h3>
+<div class="choices">
+<button onclick="prevLetter()">السابق</button>
+<button onclick="speakLetter()">🔊 اسمع</button>
+<button onclick="nextLetter()">التالي</button>
+</div>
+</section>
+
+<section id="numbers" class="card hidden">
+<h2>🔢 تعلم الأرقام من 1 إلى 50</h2>
+<div class="big" id="number">1</div>
+<p id="numberText">الرقم واحد</p>
+<div class="choices">
+<button onclick="prevNumber()">السابق</button>
+<button onclick="speakNumber()">🔊 اسمع</button>
+<button onclick="nextNumber()">التالي</button>
+</div>
+</section>
+
+<section id="colors" class="card hidden">
+<h2>🎨 تعلم الألوان</h2>
+<div id="colorBox" style="height:150px;border-radius:20px;background:red;margin:15px"></div>
+<h3 id="colorName">الأحمر</h3>
+<div class="choices" id="colorChoices"></div>
+</section>
+
+<section id="challenge" class="card hidden">
+<h2>🏆 تحدي الأبطال</h2>
+<p>أكمل الأسئلة وافتح 50 مستوى!</p>
+<h3>المستوى <span id="level">1</span> من 50</h3>
+<div class="progress"><div id="bar"></div></div>
+<div class="big" id="question">ما الحرف الأول في كلمة أسد؟</div>
+<div class="choices" id="answers"></div>
+<div id="message"></div>
+<button onclick="newQuestion()">سؤال جديد</button>
+</section>
+</main>
+
+<footer>صُنع بحب ❤️ في عالم تعلّم الأطفال</footer>
+
+<script>
+function show(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+
+const letters=[
+['أ','أسد 🦁'],['ب','بطة 🦆'],['ت','تفاحة 🍎'],
+['ث','ثعلب 🦊'],['ج','جمل 🐪'],['ح','حصان 🐎'],
+['خ','خروف 🐑'],['د','دب 🐻'],['ذ','ذرة 🌽'],
+['ر','رمان 🍎'],['ز','زهرة 🌸'],['س','سمكة 🐟'],
+['ش','شمس ☀️'],['ص','صقر 🦅'],['ض','ضفدع 🐸'],
+['ط','طائرة ✈️'],['ظ','ظرف ✉️'],['ع','عنب 🍇'],
+['غ','غزال 🦌'],['ف','فراشة 🦋'],['ق','قمر 🌙'],
+['ك','كتاب 📘'],['ل','ليمون 🍋'],['م','موز 🍌'],
+['ن','نحلة 🐝'],['هـ','هلال 🌙'],['و','وردة 🌹'],
+['ي','يد ✋']
+];
+let li=0;
+function updateLetter(){
+ document.getElementById('letter').textContent=letters[li][0];
+ document.getElementById('letterWord').textContent=letters[li][1];
+}
+function nextLetter(){li=(li+1)%letters.length;updateLetter()}
+function prevLetter(){li=(li-1+letters.length)%letters.length;updateLetter()}
+function speak(text){
+ if('speechSynthesis' in window){
+  speechSynthesis.cancel();
+  speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+ }
+}
+function speakLetter(){speak(letters[li][0]+' '+letters[li][1])}
+
+let ni=1;
+function updateNumber(){
+ document.getElementById('number').textContent=ni;
+ document.getElementById('numberText').textContent='الرقم '+ni;
+}
+function nextNumber(){ni=ni===50?1:ni+1;updateNumber()}
+function prevNumber(){ni=ni===1?50:ni-1;updateNumber()}
+function speakNumber(){speak('الرقم '+ni)}
+
+const colors=[
+['الأحمر','#f44336'],['الأزرق','#2196f3'],
+['الأصفر','#ffeb3b'],['الأخضر','#4caf50'],
+['البرتقالي','#ff9800'],['البنفسجي','#9c27b0'],
+['الوردي','#e91e63'],['الأسود','#222222'],
+['الأبيض','#ffffff'],['البني','#795548']
+];
+let ci=0;
+function showColor(){
+ document.getElementById('colorBox').style.background=colors[ci][1];
+ document.getElementById('colorName').textContent=colors[ci][0];
+ let choices=document.getElementById('colorChoices');
+ choices.innerHTML='';
+ colors.forEach((c,i)=>{
+  let b=document.createElement('button');
+  b.textContent=c[0];
+  b.onclick=()=>{
+   if(i===ci){ci=(ci+1)%colors.length;showColor()}
+   else alert('حاول مرة أخرى ⭐');
+  };
+  choices.appendChild(b);
+ });
+}
+showColor();
+
+let level=1,correct=0;
+function newQuestion(){
+ document.getElementById('message').textContent='';
+ let type=Math.floor(Math.random()*3);
+ let q,options,answer;
+ if(type===0){
+  let item=letters[Math.floor(Math.random()*letters.length)];
+  q='ما الحرف في كلمة '+item[1]+'؟';
+  answer=item[0];
+  options=[answer,letters[Math.floor(Math.random()*letters.length)][0],
+  letters[Math.floor(Math.random()*letters.length)][0]];
+ }else if(type===1){
+  let n=Math.floor(Math.random()*50)+1;
+  q='اختر الرقم '+n;
+  answer=String(n);
+  options=[answer,String((n%50)+1),String((n+1)%50+1)];
+ }else{
+  let c=colors[Math.floor(Math.random()*colors.length)];
+  q='ما اسم هذا اللون؟';
+  answer=c[0];
+  options=[answer,colors[Math.floor(Math.random()*10)][0],
+  colors[Math.floor(Math.random()*10)][0]];
+  document.getElementById('question').style.background=c[1];
+  document.getElementById('question').style.borderRadius='15px';
+  document.getElementById('question').style.padding='15px';
+ }
+ if(type!==2)document.getElementById('question').style.background='white';
+ document.getElementById('question').textContent=q;
+ let box=document.getElementById('answers');
+ box.innerHTML='';
+ options.sort(()=>Math.random()-.5);
+ options.forEach(option=>{
+  let b=document.createElement('button');
+  b.textContent=option;
+  b.onclick=()=>{
+   if(b.disabled)return;
+   box.querySelectorAll('button').forEach(x=>x.disabled=true);
+   if(option===answer){
+    document.getElementById('message').textContent='🎉 أحسنت! إجابة صحيحة';
+    correct++;
+    if(correct%3===0 && level<50){
+     level++;
+     document.getElementById('level').textContent=level;
+     document.getElementById('bar').style.width=(level/50*100)+'%';
+    }
+   }else{
+    document.getElementById('message').textContent='👏 حاول مرة أخرى، الإجابة: '+answer;
+   }
+  };
+  box.appendChild(b);
+ });
+}
+newQuestion();
+</script>
+</body>
+</html>
